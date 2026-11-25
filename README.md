@@ -12,3 +12,5 @@ Prérequis : Java 25 ou Docker.
 `docker build -f .\back\Dockerfile -t donjon-marchand .\back` puis `docker run --rm -p 9003:9003 donjon-marchand`
 
 Application : [http://localhost:9003](http://localhost:9003)
+
+test
