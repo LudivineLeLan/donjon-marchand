@@ -1,33 +1,13 @@
-HELP.md
+# Build Maven du back
+# dossier de build Maven, régénéré à chaque compilation, jamais versionné
 back/target/
-back/.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
-### IntelliJ IDEA ###
-.idea
-*.iws
+# Variables d'environnement
+# valeurs réelles des variables d'environnement, propres à chaque machine
+.env
+# Fichiers de configuration locale de l'IDE
+# configuration locale de l'IDE, propre à chaque développeur
+.idea/
 *.iml
-*.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
 .vscode/
+# Fichiers systeme
+.DS_Store
