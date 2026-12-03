@@ -3,6 +3,7 @@ package fr.epsi.donjon_marchand.controller;
 import fr.epsi.donjon_marchand.dto.ObjetDTO;
 import fr.epsi.donjon_marchand.entity.Objet;
 import fr.epsi.donjon_marchand.service.ObjetService;
+import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -29,12 +30,12 @@ public class ObjetController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ObjetDTO creer(@RequestBody ObjetDTO dto) {
+    public ObjetDTO creer(@Valid @RequestBody ObjetDTO dto) {
         return versDTO(objetService.creer(versEntite(dto)));
     }
 
     @PutMapping("/{id}")
-    public ObjetDTO modifier(@PathVariable Long id, @RequestBody ObjetDTO dto) {
+    public ObjetDTO modifier(@PathVariable Long id, @Valid @RequestBody ObjetDTO dto) {
         return versDTO(objetService.modifier(id, versEntite(dto)));
     }
 
@@ -46,7 +47,7 @@ public class ObjetController {
 
     private ObjetDTO versDTO(Objet objet) {
         return new ObjetDTO(objet.getId(), objet.getNom(),
-                objet.getDescription(), objet.getPrix());
+                objet.getDescription(), objet.getPrix(), objet.getQuantiteStock());
     }
 
     private Objet versEntite(ObjetDTO dto) {
@@ -54,6 +55,7 @@ public class ObjetController {
         objet.setNom(dto.nom());
         objet.setDescription(dto.description());
         objet.setPrix(dto.prix());
+        objet.setQuantiteStock(dto.quantiteStock());
         return objet;
     }
 }

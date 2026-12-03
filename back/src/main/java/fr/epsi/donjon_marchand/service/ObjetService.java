@@ -36,6 +36,7 @@ public class ObjetService {
         existant.setNom(donnees.getNom());
         existant.setDescription(donnees.getDescription());
         existant.setPrix(donnees.getPrix());
+        existant.setQuantiteStock(donnees.getQuantiteStock());
         return objetRepository.save(existant);
     }
 

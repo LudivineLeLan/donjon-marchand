@@ -15,6 +15,7 @@ public class Objet {
     private String nom;
     private String description;
     private Double prix;
+    private Integer quantiteStock;
 
     public Objet() {} // JPA exige un constructeur vide
 
@@ -29,4 +30,7 @@ public class Objet {
 
     public Double getPrix() { return prix; }
     public void setPrix(Double prix) { this.prix = prix; }
+
+    public Integer getQuantiteStock() { return quantiteStock; }
+    public void setQuantiteStock(Integer quantiteStock) { this.quantiteStock = quantiteStock; }
 }
