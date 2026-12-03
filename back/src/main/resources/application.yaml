@@ -1,9 +1,9 @@
 spring:
+  config:
+    import: optional:file:../.env[.properties]
   application:
     name: donjon-marchand
-    security:
-      user:
-        name: user
-        password: pass
+marchand:
+  password: ${MARCHAND_PASSWORD}
 server:
   port: 9003
