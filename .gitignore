@@ -1,0 +1,20 @@
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Maven
+target/
+
+# Java compiled files
+*.class
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# OWASP Dependency Check
+dependency-check-report.html
+dependency-check-report.json
+dependency-check-report.xml
