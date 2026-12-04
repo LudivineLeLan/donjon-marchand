@@ -18,9 +18,9 @@ Les issues techniques (sécurité, tests, CORS et CSRF, README) sont aussi formu
 
 Chaque issue porte un label de poids entre `0.5` et `3` (`0.5`, `1`, `2`, `3`), qui correspond à l'estimation indiquée dans sa User Story. Le tableau permet ainsi de voir rapidement la charge restante.
 
-## 2. Développement du CRUD des commandes (#19, #20)
+## 2. Développement du CRUD des commandes (#19, #20, PR #27)
 
-Je me suis chargé du développement des commandes dans le backend, sur la branche `feature/crud-commande`.
+Je me suis chargé du développement des commandes dans le backend, sur la branche `feature/commande`, intégré via la pull request #27, relue par Ludivine avant fusion.
 
 L'objectif est de permettre à un aventurier de commander des objets du catalogue de Dragan, et à Dragan de consulter les commandes passées.
 
@@ -46,7 +46,7 @@ Le code suit le même découpage en couches que le CRUD des objets : Entity, Rep
 - La création est faite dans une transaction (`@Transactional`) : si une seule ligne est refusée, rien n'est enregistré.
 - Les erreurs passent par le gestionnaire `ApiExceptionHandler` déjà en place, et le message est renvoyé en JSON.
 
-## 3. Intégration continue et mises à jour automatiques
+## 3. Intégration continue et mises à jour automatiques (PR #27)
 
 J'ai mis en place une CI avec GitHub Actions (`.github/workflows/ci.yml`). Elle se lance sur chaque pull request et sur chaque push sur `main` :
 - elle exécute tous les tests (unitaires et d'intégration) avec Java 25.
@@ -60,6 +60,7 @@ J'ai aussi configuré Dependabot (`.github/dependabot.yml`). Chaque semaine, il 
 - Une commande dépend de l'entité `Objet`, qui n'était pas encore sur `main` au départ. J'ai d'abord créé ma branche à partir de `crud`, puis je l'ai rebasée sur `main` une fois le CRUD des objets fusionné. Ainsi, la branche ne contient que mes changements.
 - Après la fusion de l'authentification, les routes `/api/**` sont réservées au rôle `MARCHAND` et protégées par CSRF. J'ai adapté mes tests avec `@WithMockUser(roles = "MARCHAND")` et `.with(csrf())`.
 - La configuration attend la variable `MARCHAND_PASSWORD`. La CI utilise une valeur factice, jamais un vrai mot de passe.
+- La CI de la PR #27 a révélé que `SecurityConfig` ne compilait plus sur `main` après une fusion (imports en double et méthode en dehors de la classe). Je l'ai corrigé, et j'ai adapté les tests d'intégration des objets à l'authentification (rôle `MARCHAND` et jeton CSRF). Les 21 tests passent désormais dans la CI.
 
 ## 5. Tests et validation
 
