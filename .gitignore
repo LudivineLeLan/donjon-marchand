@@ -1,3 +1,16 @@
+# Build Maven du back
+# dossier de build Maven, régénéré à chaque compilation, jamais versionné
+back/target/
+# Variables d'environnement
+# valeurs réelles des variables d'environnement, propres à chaque machine
+.env
+# Fichiers de configuration locale de l'IDE
+# configuration locale de l'IDE, propre à chaque développeur
+.idea/
+*.iml
+.vscode/
+# Fichiers systeme
+.DS_Store
 
 # IntelliJ IDEA
 .idea/

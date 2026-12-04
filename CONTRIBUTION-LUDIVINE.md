@@ -1,3 +1,4 @@
+
 # Note de contribution
 
 ## 1. Organisation et suivi du projet
@@ -53,5 +54,32 @@ J'ai ajouté des tests d'intégration dans `ObjetControllerTests`, avec Spring B
 - Le retour d'une erreur `404` accompagnée d'un message lors de la modification ou de la suppression d'un objet inexistant.
 - La suppression d'un objet et sa disparition du catalogue.
 
+## 5. Mise en place de l'authentification
+
+J'ai ajouté une couche d'authentification au backend avec Spring Security afin de réserver l'accès aux routes de l'API au marchand Dragan. Pour le périmètre actuel, l'utilisateur est déclaré en mémoire avec le rôle `MARCHAND`. Son mot de passe est fourni par une variable d'environnement et encodé avec BCrypt.
+
+L'API utilise une authentification par session, adaptée à la future page de connexion du frontend. La configuration comprend :
+- `GET /api/csrf`, qui fournit un jeton CSRF au client.
+- `POST /api/login`, qui authentifie Dragan et ouvre une session.
+- `POST /api/logout`, qui ferme la session.
+- La restriction des routes `/api/**` au rôle `MARCHAND`.
+
+J'ai créé la route temporaire `GET /api/test/protected` qui permet de vérifier les accès avant l'implémentation des CRUD Objet et Commande. Ceux-ci ne font pas encore partie de cette étape (PR correspondante en review) ; ils seront protégés par la même règle lorsqu'ils seront développés sous `/api/`.
+
+Le fichier `.env` local contient le mot de passe de Dragan et est ignoré par Git. Un fichier `.env.example` indique les variables attendues sans contenir de secret. La procédure d'authentification destinée au futur frontend est décrite dans le README.
+
+## 6. Tests et validation de l'authentification
+
+J'ai ajouté des tests d'intégration avec Spring Boot et MockMvc. Ils vérifient :
+- Le retour `401 Unauthorized` lorsqu'une route protégée est appelée sans authentification.
+- Le retour `403 Forbidden` pour un utilisateur authentifié ne possédant pas le rôle `MARCHAND`.
+- L'accès autorisé de Dragan après une connexion réussie.
+- La récupération du jeton CSRF et le rejet d'une requête de connexion sans jeton.
+
+Les tests ciblés de sécurité passent. Le front sera réalisé plus tard, dans une US ultérieure. 
+
+## 7. Bilan personnel
+A compléter à la fin du projet.
+- Découverte de Github Project et de son utilisation pour le suivi du projet.
 ## 5. Bilan personnel
 A compléter à la fin du projet. 
