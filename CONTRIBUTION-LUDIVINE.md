@@ -81,3 +81,5 @@ Les tests ciblés de sécurité passent. Le front sera réalisé plus tard, dans
 ## 7. Bilan personnel
 A compléter à la fin du projet.
 - Découverte de Github Project et de son utilisation pour le suivi du projet.
+## 5. Bilan personnel
+A compléter à la fin du projet. 

@@ -1,5 +1,9 @@
 spring:
   application:
     name: donjon-marchand
+    security:
+      user:
+        name: user
+        password: pass
 server:
   port: 9003
