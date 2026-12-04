@@ -2,6 +2,7 @@ package fr.epsi.donjon_marchand;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -17,10 +18,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest
+@SpringBootTest(properties = "marchand.password=test-password")
 @AutoConfigureMockMvc
+@WithMockUser(roles = "MARCHAND")
 class ObjetControllerTests {
 
     @Autowired
@@ -36,7 +39,7 @@ class ObjetControllerTests {
 
     @Test
     void creerObjetLeRetourneDansLeCatalogueAvecSonStock() throws Exception {
-        mockMvc.perform(post("/api/objets")
+        mockMvc.perform(post("/api/objets").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"nom":"Potion","description":"Soin","prix":12.5,"quantiteStock":4}
@@ -74,7 +77,7 @@ class ObjetControllerTests {
     void modifierObjetMetAJourToutesLesValeursEtRefuserValeursInvalides() throws Exception {
         long id = creerPotion();
 
-        mockMvc.perform(put("/api/objets/{id}", id)
+        mockMvc.perform(put("/api/objets/{id}", id).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"nom":"Grande potion","description":"Soin puissant","prix":20,"quantiteStock":0}
@@ -85,19 +88,19 @@ class ObjetControllerTests {
                 .andExpect(jsonPath("$.prix").value(20))
                 .andExpect(jsonPath("$.quantiteStock").value(0));
 
-        mockMvc.perform(put("/api/objets/{id}", id)
+        mockMvc.perform(put("/api/objets/{id}", id).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"nom":"Potion","description":"Soin","prix":-1,"quantiteStock":2}
                                 """))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(put("/api/objets/{id}", id)
+        mockMvc.perform(put("/api/objets/{id}", id).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"nom":" ","description":"Soin","prix":12.5,"quantiteStock":2}
                                 """))
                 .andExpect(status().isBadRequest());
-        mockMvc.perform(put("/api/objets/{id}", id)
+        mockMvc.perform(put("/api/objets/{id}", id).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"nom":"Potion","description":"Soin","prix":12.5,"quantiteStock":-1}
@@ -107,7 +110,7 @@ class ObjetControllerTests {
 
     @Test
     void operationsSurUnObjetAbsentRenvoientUneErreur() throws Exception {
-        mockMvc.perform(put("/api/objets/999")
+        mockMvc.perform(put("/api/objets/999").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"nom":"Potion","description":"Soin","prix":12.5,"quantiteStock":4}
@@ -115,7 +118,7 @@ class ObjetControllerTests {
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(containsString("Objet introuvable")));
 
-        mockMvc.perform(delete("/api/objets/999"))
+        mockMvc.perform(delete("/api/objets/999").with(csrf()))
                 .andExpect(status().isNotFound())
                 .andExpect(content().string(containsString("Objet introuvable")));
     }
@@ -124,7 +127,7 @@ class ObjetControllerTests {
     void supprimerObjetLeRetireDuCatalogue() throws Exception {
         long id = creerPotion();
 
-        mockMvc.perform(delete("/api/objets/{id}", id))
+        mockMvc.perform(delete("/api/objets/{id}", id).with(csrf()))
                 .andExpect(status().isNoContent());
         mockMvc.perform(get("/api/objets"))
                 .andExpect(status().isOk())
@@ -141,7 +144,7 @@ class ObjetControllerTests {
     }
 
     private void verifierCreationInvalide(String json) throws Exception {
-        mockMvc.perform(post("/api/objets")
+        mockMvc.perform(post("/api/objets").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest());

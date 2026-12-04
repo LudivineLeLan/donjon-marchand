@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import fr.epsi.donjon_marchand.entity.Objet;
 import fr.epsi.donjon_marchand.repository.CommandeRepository;
 import fr.epsi.donjon_marchand.repository.ObjetRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest
+@SpringBootTest(properties = "marchand.password=test-password")
 @AutoConfigureMockMvc
 @WithMockUser(roles = "MARCHAND")
 class CommandeControllerTests {
@@ -45,6 +46,11 @@ class CommandeControllerTests {
         potion.setPrix(12.5);
         potion.setQuantiteStock(10);
         potion = objetRepository.save(potion);
+    }
+
+    @AfterEach
+    void nettoyerCommandes() {
+        commandeRepository.deleteAll();
     }
 
     @Test
