@@ -58,8 +58,10 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.POST, "/api/objets", "/api/objets/**").hasRole("MARCHAND")
 				.requestMatchers(HttpMethod.PUT, "/api/objets", "/api/objets/**").hasRole("MARCHAND")
 				.requestMatchers(HttpMethod.DELETE, "/api/objets", "/api/objets/**").hasRole("MARCHAND")
-				.requestMatchers("/api/commandes", "/api/commandes/**")
+				.requestMatchers(HttpMethod.POST, "/api/commandes")
 				.hasAnyRole("MARCHAND", "AVENTURIER")
+				.requestMatchers(HttpMethod.GET, "/api/commandes", "/api/commandes/**")
+				.hasRole("MARCHAND")
 				.requestMatchers("/api/**").hasRole("MARCHAND")
 				.anyRequest().authenticated());
 		http.exceptionHandling(exceptions -> exceptions

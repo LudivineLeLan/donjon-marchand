@@ -13,7 +13,7 @@ Définir `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD` dans l’environnement, pu
 
 Application : [http://localhost:9003](http://localhost:9003)
 
-Les comptes `dragan` (rôle marchand) et `aventurier` (rôle aventurier) utilisent respectivement `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, définis dans `.env` ou dans l’environnement. Le marchand peut gérer le catalogue ; les deux rôles peuvent le consulter et passer/consulter des commandes.
+Les comptes `dragan` (rôle marchand) et `aventurier` (rôle aventurier) utilisent respectivement `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, définis dans `.env` ou dans l’environnement. Le marchand peut gérer le catalogue et consulter les commandes ; l’aventurier peut consulter le catalogue et passer une commande.
 
 Route de test protégée par le rôle marchand : `GET /api/test/protected`.
 

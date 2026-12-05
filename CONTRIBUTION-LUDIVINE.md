@@ -58,7 +58,7 @@ J'ai ajouté des tests d'intégration dans `ObjetControllerTests`, avec Spring B
 
 ## 5. Mise en place de l'authentification
 
-J'ai ajouté une couche d'authentification au backend avec Spring Security. Les comptes `dragan` (rôle `MARCHAND`) et `aventurier` (rôle `AVENTURIER`) sont déclarés en mémoire. Leurs mots de passe sont fournis respectivement par `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, puis encodés avec BCrypt.
+J'ai ajouté une couche d'authentification au backend avec Spring Security. Les comptes `dragan` (rôle `MARCHAND`) et `aventurier` (rôle `AVENTURIER`) sont déclarés en mémoire. Leurs mots de passe sont fournis respectivement par `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, puis encodés avec BCrypt. Le marchand peut gérer le catalogue et consulter les commandes ; l'aventurier peut consulter le catalogue et passer une commande, sans pouvoir consulter les commandes.
 
 L'API utilise une authentification par session, adaptée à la future page de connexion du frontend. La configuration comprend :
 - `GET /api/csrf`, qui fournit un jeton CSRF au client.

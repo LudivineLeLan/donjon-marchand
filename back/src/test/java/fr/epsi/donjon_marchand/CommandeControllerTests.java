@@ -127,7 +127,7 @@ class CommandeControllerTests {
 
     @Test
     @WithMockUser(roles = "AVENTURIER")
-    void aventurierPeutPasserEtConsulterUneCommande() throws Exception {
+    void aventurierPeutPasserMaisPasConsulterUneCommande() throws Exception {
         mockMvc.perform(post("/api/commandes").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"lignes\":[{\"objetId\":" + potion.getId() + ",\"quantite\":2}]}"))
@@ -135,7 +135,9 @@ class CommandeControllerTests {
                 .andExpect(jsonPath("$.lignes[0].quantite").value(2));
 
         mockMvc.perform(get("/api/commandes"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1));
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/commandes/1"))
+                .andExpect(status().isForbidden());
     }
 }

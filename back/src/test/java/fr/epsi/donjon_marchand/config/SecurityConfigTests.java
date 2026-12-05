@@ -78,11 +78,22 @@ class SecurityConfigTests {
 
 	@Test
 	@WithMockUser(roles = "AVENTURIER")
-	void aventurierCanConsultCatalogAndOrders() throws Exception {
+	void aventurierCanConsultCatalogButCannotConsultOrders() throws Exception {
 		mockMvc.perform(get("/api/objets"))
 				.andExpect(status().isOk());
 		mockMvc.perform(get("/api/commandes"))
-				.andExpect(status().isOk());
+				.andExpect(status().isForbidden());
+		mockMvc.perform(get("/api/commandes/1"))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	@WithMockUser(roles = "AVENTURIER")
+	void aventurierCanCreateAnOrder() throws Exception {
+		mockMvc.perform(post("/api/commandes").with(csrf())
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"lignes\":[{\"objetId\":1,\"quantite\":1}]}"))
+				.andExpect(status().isNotFound());
 	}
 
 	@Test
