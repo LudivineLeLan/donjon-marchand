@@ -43,7 +43,9 @@ Lors d'une modification, le service recherche d'abord l'objet demandé, puis met
 
 ## 3. Difficultés rencontrées et solutions apportées
 
-Lors des tests, les erreurs `404` étaient bien produites pour un objet inexistant, mais leur message n'était pas présent dans le corps de la réponse HTTP. J'ai ajouté un gestionnaire global d'exceptions avec `@RestControllerAdvice` afin de renvoyer le message dans une réponse JSON, ce qui le rend exploitable par les clients de l'API.
+- Lors des tests, les erreurs `404` étaient bien produites pour un objet inexistant, mais leur message n'était pas présent dans le corps de la réponse HTTP. J'ai ajouté un gestionnaire global d'exceptions avec `@RestControllerAdvice` afin de renvoyer le message dans une réponse JSON, ce qui le rend exploitable par les clients de l'API.
+
+- J'ai complété `ApiExceptionHandler` pour renvoyer les erreurs de validation Bean Validation avec le nom du champ et la raison dans `{"message":"..."}`. Les corps JSON illisibles renvoient également une erreur `400` dans ce format, tandis que les erreurs métier `404` et `409` conservent leurs messages JSON. Des tests d'intégration vérifient le format et les détails de validation pour les objets et les commandes. L'affichage de ces messages à l'utilisateur reste à réaliser côté frontend.
 
 ## 4. Tests et validation
 
@@ -56,30 +58,37 @@ J'ai ajouté des tests d'intégration dans `ObjetControllerTests`, avec Spring B
 
 ## 5. Mise en place de l'authentification
 
-J'ai ajouté une couche d'authentification au backend avec Spring Security afin de réserver l'accès aux routes de l'API au marchand Dragan. Pour le périmètre actuel, l'utilisateur est déclaré en mémoire avec le rôle `MARCHAND`. Son mot de passe est fourni par une variable d'environnement et encodé avec BCrypt.
+J'ai ajouté une couche d'authentification au backend avec Spring Security. Les comptes `dragan` (rôle `MARCHAND`) et `aventurier` (rôle `AVENTURIER`) sont déclarés en mémoire. Leurs mots de passe sont fournis respectivement par `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, puis encodés avec BCrypt.
 
 L'API utilise une authentification par session, adaptée à la future page de connexion du frontend. La configuration comprend :
 - `GET /api/csrf`, qui fournit un jeton CSRF au client.
-- `POST /api/login`, qui authentifie Dragan et ouvre une session.
+- `POST /api/login`, qui authentifie l'utilisateur et ouvre une session.
 - `POST /api/logout`, qui ferme la session.
-- La restriction des routes `/api/**` au rôle `MARCHAND`.
+- Les deux rôles peuvent consulter le catalogue et passer ou consulter des commandes. Seul `MARCHAND` peut créer, modifier ou supprimer les objets du catalogue ; les autres routes `/api/**` restent réservées au marchand.
 
-J'ai créé la route temporaire `GET /api/test/protected` qui permet de vérifier les accès avant l'implémentation des CRUD Objet et Commande. Ceux-ci ne font pas encore partie de cette étape (PR correspondante en review) ; ils seront protégés par la même règle lorsqu'ils seront développés sous `/api/`.
+La route `GET /api/test/protected` reste réservée au marchand afin de vérifier les accès spécifiques à ce rôle.
 
-Le fichier `.env` local contient le mot de passe de Dragan et est ignoré par Git. Un fichier `.env.example` indique les variables attendues sans contenir de secret. La procédure d'authentification destinée au futur frontend est décrite dans le README.
+Les mots de passe sont définis localement dans `.env` (ignoré par Git) ou dans l'environnement. `.env.example` indique les variables attendues sans contenir de secret. La CI génère des mots de passe éphémères pour les tests. La procédure d'authentification est décrite dans le README.
+
+Pour l'US aventurier, j'ai complété `SecurityConfig` avec des règles par méthode HTTP, ajouté les tests d'accès et documenté la configuration des deux comptes. Les tests vérifient l'accès aventurier au catalogue et aux commandes, le refus `403` des écritures catalogue et le refus `401` sans authentification.
 
 ## 6. Tests et validation de l'authentification
 
 J'ai ajouté des tests d'intégration avec Spring Boot et MockMvc. Ils vérifient :
 - Le retour `401 Unauthorized` lorsqu'une route protégée est appelée sans authentification.
 - Le retour `403 Forbidden` pour un utilisateur authentifié ne possédant pas le rôle `MARCHAND`.
-- L'accès autorisé de Dragan après une connexion réussie.
+- La connexion et l'accès autorisés de Dragan et de l'aventurier.
+- L'accès de l'aventurier au catalogue et aux commandes, et son refus d'écrire au catalogue.
 - La récupération du jeton CSRF et le rejet d'une requête de connexion sans jeton.
 
-Les tests ciblés de sécurité passent. Le front sera réalisé plus tard, dans une US ultérieure. 
+Les tests du backend passent. Le front sera réalisé plus tard, dans une US ultérieure.
 
-## 7. Bilan personnel
+## 7. Review de PR
+
+- J'ai relu la PR #27 portant sur les commandes, réalisée par Mathéo. J'ai vérifié les critères des User Stories, les règles d'accès et les cas d'erreur, puis partagé mes remarques. Malgré quelques points à reconsidérer, j'accepte la PR et l'intègre dans la branche principale.
+
+## 8. Bilan personnel
 A compléter à la fin du projet.
 - Découverte de Github Project et de son utilisation pour le suivi du projet.
-## 5. Bilan personnel
-A compléter à la fin du projet. 
+- Application des conventions de nommage et de structuration du code dans un projet Spring Boot.
+- Mise en pratique des conventional commits pour la gestion des versions et des changements.

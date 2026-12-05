@@ -23,9 +23,12 @@ jobs:
           java-version: '25'
           cache: maven
 
+      - name: Générer des mots de passe éphémères pour les tests
+        run: |
+          echo "MARCHAND_PASSWORD=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "AVENTURIER_PASSWORD=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
       - name: Lancer les tests
-        env:
-          MARCHAND_PASSWORD: mot-de-passe-de-test
         run: |
           chmod +x mvnw
           ./mvnw -B verify

@@ -9,11 +9,13 @@ Prérequis : Java 25 ou Docker.
 Créer `.env` à la racine à partir de `.env.example`, puis remplacer les valeurs d’exemple. Ce fichier est ignoré par Git. Depuis `back`, lancer `.\mvnw.cmd spring-boot:run`.
 
 ## Lancement Docker (depuis la racine)
-Définir `MARCHAND_PASSWORD` dans l’environnement, puis lancer `docker build -f .\back\Dockerfile -t donjon-marchand .\back` et `docker run --rm -e MARCHAND_PASSWORD -p 9003:9003 donjon-marchand`.
+Définir `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD` dans l’environnement, puis lancer `docker build -f .\back\Dockerfile -t donjon-marchand .\back` et `docker run --rm -e MARCHAND_PASSWORD -e AVENTURIER_PASSWORD -p 9003:9003 donjon-marchand`.
 
 Application : [http://localhost:9003](http://localhost:9003)
 
-Route protégée : `GET /api/test/protected`, avec l’utilisateur `dragan` et le mot de passe défini dans `.env`.
+Les comptes `dragan` (rôle marchand) et `aventurier` (rôle aventurier) utilisent respectivement `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, définis dans `.env` ou dans l’environnement. Le marchand peut gérer le catalogue ; les deux rôles peuvent le consulter et passer/consulter des commandes.
+
+Route de test protégée par le rôle marchand : `GET /api/test/protected`.
 
 ## Authentification de l'API
 

@@ -19,7 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest(properties = "marchand.password=test-password")
+@SpringBootTest
 @AutoConfigureMockMvc
 @WithMockUser(roles = "MARCHAND")
 class CommandeControllerTests {
@@ -79,7 +79,9 @@ class CommandeControllerTests {
         mockMvc.perform(post("/api/commandes").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"lignes\":[{\"objetId\":" + potion.getId() + ",\"quantite\":0}]}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("lignes[0].quantite")))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("must be greater than 0")));
     }
 
     @Test
@@ -121,5 +123,19 @@ class CommandeControllerTests {
         mockMvc.perform(get("/api/commandes/999999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Commande introuvable : 999999"));
+    }
+
+    @Test
+    @WithMockUser(roles = "AVENTURIER")
+    void aventurierPeutPasserEtConsulterUneCommande() throws Exception {
+        mockMvc.perform(post("/api/commandes").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"lignes\":[{\"objetId\":" + potion.getId() + ",\"quantite\":2}]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.lignes[0].quantite").value(2));
+
+        mockMvc.perform(get("/api/commandes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
     }
 }
