@@ -19,6 +19,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
@@ -66,6 +67,19 @@ class CommandeServiceTest {
         CommandeCreationDTO dto = new CommandeCreationDTO(List.of(new LigneCommandeCreationDTO(2L, 3)));
 
         assertThrows(ResponseStatusException.class, () -> commandeService.passerCommande(dto));
+        verify(commandeRepository, never()).save(any());
+    }
+
+    @Test
+    void passerCommandeDUnObjetInexistantEstRefusee() {
+        when(objetService.trouverParId(99L))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Objet introuvable : 99"));
+        CommandeCreationDTO dto = new CommandeCreationDTO(List.of(new LigneCommandeCreationDTO(99L, 1)));
+
+        ResponseStatusException erreur = assertThrows(ResponseStatusException.class,
+                () -> commandeService.passerCommande(dto));
+
+        assertEquals(HttpStatus.NOT_FOUND, erreur.getStatusCode());
         verify(commandeRepository, never()).save(any());
     }
 
