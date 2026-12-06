@@ -1,23 +1,70 @@
 # Donjon Marchand
 
-Prérequis : Java 25 ou Docker.
+[![CI](https://github.com/LudivineLeLan/donjon-marchand/actions/workflows/ci.yml/badge.svg)](https://github.com/LudivineLeLan/donjon-marchand/actions/workflows/ci.yml)
+
+Application de gestion du comptoir de Dragan, marchand du donjon : catalogue d'objets, commandes des aventuriers et interface web.
+
+Stack : Java 25, Spring Boot 4, Spring Security (session et CSRF), Spring Data JPA, base H2, Maven, interface HTML / CSS / JavaScript sans outil de build.
+
+## Prérequis
+- Java 25, ou Docker.
+- Un fichier `.env` à la racine, créé à partir de `.env.example`, dans lequel on remplace les valeurs d'exemple. Ce fichier est ignoré par Git.
 
 ## Installation
 `git clone <URL_DU_DEPOT>` puis `cd donjon-marchand`.
 
 ## Lancement local
-Créer `.env` à la racine à partir de `.env.example`, puis remplacer les valeurs d’exemple. Ce fichier est ignoré par Git. Depuis `back`, lancer `.\mvnw.cmd spring-boot:run`. Au premier démarrage, un catalogue de démonstration est créé automatiquement s'il est vide. La base H2 est enregistrée dans `back/data/` et les objets restent disponibles après un redémarrage.
+Depuis `back` :
+- Windows : `.\mvnw.cmd spring-boot:run`
+- Linux / macOS : `./mvnw spring-boot:run`
 
-## Lancement Docker (depuis la racine)
-Définir `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD` dans l’environnement, puis lancer `docker build -f .\back\Dockerfile -t donjon-marchand .\back` et `docker run --rm -e MARCHAND_PASSWORD -e AVENTURIER_PASSWORD -p 9003:9003 -v donjon-marchand-data:/app/data donjon-marchand`. Le volume Docker conserve la base lors du remplacement du conteneur.
+Au premier démarrage, un catalogue de démonstration est créé automatiquement s'il est vide. La base H2 est enregistrée dans `back/data/` et les objets restent disponibles après un redémarrage.
 
 Application : [http://localhost:9003](http://localhost:9003)
 
-Les comptes `dragan` (rôle marchand) et `aventurier` (rôle aventurier) utilisent respectivement `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, définis dans `.env` ou dans l’environnement. Le marchand peut gérer le catalogue et consulter les commandes ; l’aventurier peut consulter le catalogue et passer une commande.
+## Lancement Docker (depuis la racine)
+L'image utilise le jar construit par Maven : il faut donc le construire avant l'image.
 
-Route de test protégée par le rôle marchand : `GET /api/test/protected`.
+Windows (PowerShell) :
+```
+cd back; .\mvnw.cmd package -DskipTests; cd ..
+docker build -f .\back\Dockerfile -t donjon-marchand .\back
+docker run --rm -e MARCHAND_PASSWORD -e AVENTURIER_PASSWORD -p 9003:9003 -v donjon-marchand-data:/app/data donjon-marchand
+```
 
+Linux / macOS :
+```
+(cd back && ./mvnw package -DskipTests)
+docker build -f back/Dockerfile -t donjon-marchand back
+docker run --rm -e MARCHAND_PASSWORD -e AVENTURIER_PASSWORD -p 9003:9003 -v donjon-marchand-data:/app/data donjon-marchand
+```
+
+`MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD` doivent être définis dans l'environnement. Le volume Docker conserve la base lors du remplacement du conteneur.
+
+## Comptes
+Les comptes `dragan` (rôle marchand) et `aventurier` (rôle aventurier) utilisent respectivement `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, définis dans `.env` ou dans l'environnement. Le marchand peut gérer le catalogue et consulter les commandes ; l'aventurier peut consulter le catalogue et passer une commande.
+
+## Interface web
 L'interface web statique est servie par l'application sur [http://localhost:9003](http://localhost:9003). Les fichiers HTML, CSS et JavaScript sont dans `front/` et sont inclus dans le classpath par Maven. L'interface permet à Dragan de consulter le catalogue et à l'aventurier de passer une commande.
+
+## Endpoints de l'API
+
+| Méthode | Route | Accès | Description |
+|---|---|---|---|
+| `GET` | `/api/csrf` | public | Fournit un jeton CSRF |
+| `POST` | `/api/login` | public | Connexion (formulaire `username` / `password`) |
+| `POST` | `/api/logout` | public | Déconnexion |
+| `GET` | `/api/objets` | marchand, aventurier | Consulter le catalogue |
+| `GET` | `/api/objets/{id}` | marchand, aventurier | Consulter un objet |
+| `POST` | `/api/objets` | marchand | Ajouter un objet |
+| `PUT` | `/api/objets/{id}` | marchand | Modifier un objet |
+| `DELETE` | `/api/objets/{id}` | marchand | Supprimer un objet |
+| `POST` | `/api/commandes` | marchand, aventurier | Passer une commande |
+| `GET` | `/api/commandes` | marchand | Consulter les commandes |
+| `GET` | `/api/commandes/{id}` | marchand | Consulter une commande |
+| `GET` | `/api/test/protected` | marchand | Route de test protégée |
+
+Les erreurs sont renvoyées en JSON sous la forme `{"message": "..."}` : `400` (requête invalide), `401` (non connecté), `403` (droits insuffisants ou jeton CSRF absent), `404` (introuvable), `409` (stock insuffisant).
 
 ## Authentification de l'API
 
@@ -29,3 +76,12 @@ L'API utilise une session et HTTP Basic n'est pas activé. Le frontend :
 4. Appeler `POST /api/logout` avec le cookie de session et un jeton CSRF pour se déconnecter.
 
 Le navigateur inclut le cookie de session dans les requêtes (`credentials: "include"` avec `fetch`). L'interface est servie par le backend sur la même origine.
+
+## Tests et couverture
+Depuis `back` :
+- Windows : `.\mvnw.cmd verify`
+- Linux / macOS : `./mvnw verify`
+
+Cette commande lance les tests unitaires (JUnit et Mockito) et les tests d'intégration (MockMvc, base H2 en mémoire), puis génère le rapport de couverture JaCoCo dans `back/target/site/jacoco/index.html`. Les tests lisent `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD` dans l'environnement.
+
+La CI GitHub Actions lance les mêmes tests sur chaque pull request, publie le rapport de couverture et vérifie la construction de l'image Docker. Dependabot propose chaque semaine des pull requests de mise à jour des dépendances.
