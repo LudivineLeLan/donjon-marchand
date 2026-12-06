@@ -55,7 +55,7 @@ J'ai mis en place une CI avec GitHub Actions (`.github/workflows/ci.yml`). Elle 
 
 J'ai aussi configuré Dependabot (`.github/dependabot.yml`). Chaque semaine, il ouvre des pull requests de mise à jour pour les dépendances Maven, les GitHub Actions et l'image Docker.
 
-## 4. Sécurisation entre le front et l'API (#12, branche `feature/cors-csrf`)
+## 4. Sécurisation entre le front et l'API (#12, PR #39)
 
 L'objectif est que seul le front autorisé, avec une session valide, puisse modifier les données de Dragan.
 
@@ -63,7 +63,7 @@ L'objectif est que seul le front autorisé, avec une session valide, puisse modi
 - L'origine autorisée est lue dans la variable `FRONT_ORIGIN` (`http://localhost:5500` par défaut), ajoutée à `.env.example`. Elle peut donc changer sans modifier le code.
 - `SecurityConfig` active cette configuration avec `http.cors(...)`. La protection CSRF reste activée : elle n'est pas désactivée pour faire fonctionner le front.
 
-## 5. Consultation du catalogue (#15, branche `feature/catalogue`)
+## 5. Consultation du catalogue (#15, PR #40)
 
 L'objectif est qu'un aventurier puisse consulter les objets proposés par Dragan, ainsi que le détail d'un objet.
 
@@ -71,7 +71,7 @@ L'objectif est qu'un aventurier puisse consulter les objets proposés par Dragan
 - Côté front, j'ai complété l'interface réalisée par Ludivine en suivant ses conventions (modules ES, classes BEM, variables CSS). Chaque objet du catalogue a un bouton « Détails » qui appelle `GET /api/objets/{id}` et affiche le nom, la description, le prix et le stock dans un panneau dédié.
 - Si l'objet n'existe plus, le message renvoyé par l'API est affiché. Une session expirée (`401`) renvoie vers la connexion, et un accès refusé (`403`) affiche un message adapté.
 
-## 6. Documentation du projet (#23, branche `docs/readme`)
+## 6. Documentation du projet (#23, PR #41)
 
 J'ai mis à jour le README pour qu'une personne qui découvre le projet puisse l'installer, le lancer et le tester sans aide :
 - un badge indiquant l'état de la CI, et une présentation de la stack.
