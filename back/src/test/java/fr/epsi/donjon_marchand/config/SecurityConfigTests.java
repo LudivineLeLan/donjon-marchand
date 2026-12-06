@@ -113,7 +113,7 @@ class SecurityConfigTests {
 	void aventurierCanCreateAnOrder() throws Exception {
 		mockMvc.perform(post("/api/commandes").with(csrf())
 						.contentType(MediaType.APPLICATION_JSON)
-						.content("{\"lignes\":[{\"objetId\":1,\"quantite\":1}]}"))
+						.content("{\"lignes\":[{\"objetId\":999999,\"quantite\":1}]}"))
 				.andExpect(status().isNotFound());
 	}
 
