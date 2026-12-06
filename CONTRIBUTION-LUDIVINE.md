@@ -49,7 +49,9 @@ Au premier démarrage, un initialiseur ajoute sept objets de démonstration uniq
 
 ## 3. Difficultés rencontrées et solutions apportées
 
-Lors des tests, les erreurs `404` étaient bien produites pour un objet inexistant, mais leur message n'était pas présent dans le corps de la réponse HTTP. J'ai ajouté un gestionnaire global d'exceptions avec `@RestControllerAdvice` afin de renvoyer le message dans une réponse JSON, ce qui le rend exploitable par les clients de l'API.
+- Lors des tests, les erreurs `404` étaient bien produites pour un objet inexistant, mais leur message n'était pas présent dans le corps de la réponse HTTP. J'ai ajouté un gestionnaire global d'exceptions avec `@RestControllerAdvice` afin de renvoyer le message dans une réponse JSON, ce qui le rend exploitable par les clients de l'API.
+
+- J'ai complété `ApiExceptionHandler` pour renvoyer les erreurs de validation Bean Validation avec le nom du champ et la raison dans `{"message":"..."}`. Les corps JSON illisibles renvoient également une erreur `400` dans ce format, tandis que les erreurs métier `404` et `409` conservent leurs messages JSON. Des tests d'intégration vérifient le format et les détails de validation pour les objets et les commandes. L'affichage de ces messages à l'utilisateur reste à réaliser côté frontend.
 
 ## 4. Tests et validation
 
@@ -62,24 +64,27 @@ J'ai ajouté des tests d'intégration dans `ObjetControllerTests`, avec Spring B
 
 ## 5. Mise en place de l'authentification
 
-J'ai ajouté une couche d'authentification au backend avec Spring Security afin de réserver l'accès aux routes de l'API au marchand Dragan. Pour le périmètre actuel, l'utilisateur est déclaré en mémoire avec le rôle `MARCHAND`. Son mot de passe est fourni par une variable d'environnement et encodé avec BCrypt.
+J'ai ajouté une couche d'authentification au backend avec Spring Security. Les comptes `dragan` (rôle `MARCHAND`) et `aventurier` (rôle `AVENTURIER`) sont déclarés en mémoire. Leurs mots de passe sont fournis respectivement par `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, puis encodés avec BCrypt. Le marchand peut gérer le catalogue et consulter les commandes ; l'aventurier peut consulter le catalogue et passer une commande, sans pouvoir consulter les commandes.
 
 L'API utilise une authentification par session, adaptée à l'interface web. La configuration comprend :
 - `GET /api/csrf`, qui fournit un jeton CSRF au client.
-- `POST /api/login`, qui authentifie Dragan et ouvre une session.
+- `POST /api/login`, qui authentifie l'utilisateur et ouvre une session.
 - `POST /api/logout`, qui ferme la session.
-- La restriction des routes `/api/**` au rôle `MARCHAND`.
+- Les deux rôles peuvent consulter le catalogue et passer ou consulter des commandes. Seul `MARCHAND` peut créer, modifier ou supprimer les objets du catalogue ; les autres routes `/api/**` restent réservées au marchand.
 
-La route `GET /api/test/protected` permet de vérifier qu'un utilisateur authentifié avec le rôle marchand peut accéder à une route protégée.
+La route `GET /api/test/protected` reste réservée au marchand afin de vérifier les accès spécifiques à ce rôle.
 
-Le fichier `.env` local contient le mot de passe de Dragan et est ignoré par Git. Un fichier `.env.example` indique les variables attendues sans contenir de secret. Le contrat d'authentification utilisé par l'interface web est décrit dans le README.
+Les mots de passe sont définis localement dans `.env` (ignoré par Git) ou dans l'environnement. `.env.example` indique les variables attendues sans contenir de secret. La CI génère des mots de passe éphémères pour les tests. La procédure d'authentification est décrite dans le README.
+
+Pour l'US aventurier, j'ai complété `SecurityConfig` avec des règles par méthode HTTP, ajouté les tests d'accès et documenté la configuration des deux comptes. Les tests vérifient l'accès aventurier au catalogue et aux commandes, le refus `403` des écritures catalogue et le refus `401` sans authentification.
 
 ## 6. Tests et validation de l'authentification
 
 J'ai ajouté des tests d'intégration avec Spring Boot et MockMvc. Ils vérifient :
 - Le retour `401 Unauthorized` lorsqu'une route protégée est appelée sans authentification.
 - Le retour `403 Forbidden` pour un utilisateur authentifié ne possédant pas le rôle `MARCHAND`.
-- L'accès autorisé de Dragan après une connexion réussie.
+- La connexion et l'accès autorisés de Dragan et de l'aventurier.
+- L'accès de l'aventurier au catalogue et aux commandes, et son refus d'écrire au catalogue.
 - La récupération du jeton CSRF et le rejet d'une requête de connexion sans jeton.
 
 Les tests ciblés de sécurité passent. Ils vérifient également que les fichiers statiques de l'interface sont accessibles sans authentification.
@@ -98,6 +103,12 @@ Pour l'aventurier, l'interface prévoit l'ajout d'objets à un panier et l'envoi
 
 Le code JavaScript est réparti en modules ES : `api.js` centralise les appels réseau et la gestion du CSRF, `auth.js` gère la connexion et la déconnexion, `catalogue.js` s'occupe du catalogue et du panier, et `app.js` coordonne les écrans. La mise en page utilise des éléments HTML sémantiques, des classes CSS selon la convention BEM et des variables définies dans `:root`. Le style s'inspire d'une taverne de jeu de rôle, avec des teintes de bois sombre, des panneaux de parchemin et des accents dorés, tout en restant responsive. Cette proposition est un premier jet et pourra être améliorée ou modifiée par la suite, après avis de Mathéo sur le sujet.
 
-## 8. Bilan personnel
+## 8. Review de PR
+
+- J'ai relu la PR #27 portant sur les commandes, réalisée par Mathéo. J'ai vérifié les critères des User Stories, les règles d'accès et les cas d'erreur, puis partagé mes remarques. Malgré quelques points à reconsidérer, j'accepte la PR et l'intègre dans la branche principale.
+
+## 9. Bilan personnel
 A compléter à la fin du projet.
 - Découverte de Github Project et de son utilisation pour le suivi du projet.
+- Application des conventions de nommage et de structuration du code dans un projet Spring Boot.
+- Mise en pratique des conventional commits pour la gestion des versions et des changements.

@@ -21,7 +21,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest(properties = "marchand.password=test-password")
+@SpringBootTest
 @AutoConfigureMockMvc
 @WithMockUser(roles = "MARCHAND")
 class ObjetControllerTests {
@@ -71,6 +71,29 @@ class ObjetControllerTests {
         verifierCreationInvalide("""
                 {"nom":"Potion","description":"Soin","prix":12.5,"quantiteStock":-1}
                 """);
+    }
+
+    @Test
+    void erreurDeValidationIndiqueLeChampEtLaRaisonEnJson() throws Exception {
+        mockMvc.perform(post("/api/objets").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nom":" ","description":"Soin","prix":12.5,"quantiteStock":4}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message").value(containsString("nom")))
+                .andExpect(jsonPath("$.message").value(containsString("must not be blank")));
+    }
+
+    @Test
+    void corpsJsonInvalideRenvoieUneErreurJson() throws Exception {
+        mockMvc.perform(post("/api/objets").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message").value("Corps de requête invalide"));
     }
 
     @Test

@@ -13,5 +13,7 @@ spring:
       ddl-auto: update
 marchand:
   password: ${MARCHAND_PASSWORD}
+aventurier:
+  password: ${AVENTURIER_PASSWORD}
 server:
   port: 9003
