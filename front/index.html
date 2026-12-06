@@ -53,6 +53,26 @@
         <span class="catalogue__seal" aria-hidden="true">Comptoir ouvert<span>La chope vous attend</span></span>
       </div>
       <p class="notice" id="app-message" role="status" aria-live="polite" hidden></p>
+      <section class="item-detail panel" id="item-detail" aria-labelledby="item-detail-name" hidden>
+        <div class="item-detail__heading">
+          <div>
+            <p class="eyebrow">Sous l’œil du marchand</p>
+            <h2 class="item-detail__name" id="item-detail-name" tabindex="-1"></h2>
+          </div>
+          <button class="button button--quiet" id="item-detail-close" type="button">Fermer</button>
+        </div>
+        <p class="item-detail__description" id="item-detail-description"></p>
+        <dl class="item-detail__facts">
+          <div class="item-detail__fact">
+            <dt>Prix</dt>
+            <dd class="item-detail__price" id="item-detail-price"></dd>
+          </div>
+          <div class="item-detail__fact">
+            <dt>Stock</dt>
+            <dd id="item-detail-stock"></dd>
+          </div>
+        </dl>
+      </section>
       <div class="catalogue__loading" id="catalogue-loading" role="status">Le tavernier dépoussière le tableau des trouvailles…</div>
       <div class="catalogue__grid" id="catalogue-list" aria-live="polite"></div>
       <section class="order-panel panel" id="order-panel" aria-labelledby="order-title" hidden>
