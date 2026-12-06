@@ -1,5 +1,6 @@
 import { login, logout } from "./auth.js";
 import { clearCart, initializeCatalogue, showCatalogueMessage } from "./catalogue.js";
+import { hideMerchantNavigation, initializeMerchant } from "./merchant.js";
 import { readError } from "./api.js";
 
 const elements = {
@@ -22,6 +23,7 @@ function showLogin(message = "") {
   elements.loginMessage.hidden = !message;
   elements.loginForm.elements.password.value = "";
   elements.loginForm.elements.username.focus();
+  hideMerchantNavigation();
 }
 
 async function enterCatalogue(username) {
@@ -32,6 +34,8 @@ async function enterCatalogue(username) {
   elements.sessionGreeting.textContent = username === "dragan"
     ? "Comptoir du marchand"
     : "Bienvenue, aventurier";
+  if (username === "dragan") initializeMerchant(() => showLogin("Votre session a expiré. Veuillez vous reconnecter."));
+  else hideMerchantNavigation();
   await initializeCatalogue(username, () => showLogin("Votre session a expiré. Veuillez vous reconnecter."));
 }
 

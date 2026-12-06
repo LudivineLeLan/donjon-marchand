@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#38281f">
-  <title>Le Donjon du Marchand</title>
+  <title>Le Marchand du Donjon</title>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/js/app.js"></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="site-header__brand" href="/" aria-label="Le Donjon du Marchand, accueil">
-      <span class="site-header__mark" aria-hidden="true">DM</span>
-      <span>Le Donjon <span class="site-header__brand-accent">du Marchand</span></span>
+    <a class="site-header__brand" href="/" aria-label="Le Marchand du Donjon, accueil">
+      <span class="site-header__mark" aria-hidden="true">MD</span>
+      <span>Le Marchand <span class="site-header__brand-accent">du Donjon</span></span>
     </a>
     <div class="site-header__session" id="session-actions" hidden>
       <span class="site-header__greeting" id="session-greeting"></span>
@@ -43,55 +43,111 @@
       <p class="panel__footnote">La maison garde vos secrets… et votre bourse.</p>
     </section>
 
-    <section class="catalogue" id="catalogue-panel" aria-labelledby="catalogue-title" hidden>
-      <div class="catalogue__heading">
-        <div>
-          <p class="eyebrow">Le tableau des trouvailles</p>
-          <h1 id="catalogue-title">Marchandises & curiosités</h1>
-          <p class="catalogue__intro">Armes, potions et babioles. Tout ce qu’il faut avant de repartir.</p>
-        </div>
-        <span class="catalogue__seal" aria-hidden="true">Comptoir ouvert<span>La chope vous attend</span></span>
-      </div>
+    <section class="catalogue" id="catalogue-panel" aria-label="Catalogue et espace marchand" hidden>
+      <nav class="merchant-nav" id="merchant-nav" aria-label="Navigation du marchand" hidden>
+        <button class="merchant-nav__link" type="button" data-merchant-view="storefront" aria-current="page">Comptoir</button>
+        <button class="merchant-nav__link" type="button" data-merchant-view="inventory">Gérer le catalogue</button>
+        <button class="merchant-nav__link" type="button" data-merchant-view="orders">Commandes</button>
+      </nav>
       <p class="notice" id="app-message" role="status" aria-live="polite" hidden></p>
-      <section class="item-detail panel" id="item-detail" aria-labelledby="item-detail-name" hidden>
-        <div class="item-detail__heading">
+      <div id="storefront-view">
+        <div class="catalogue__heading">
           <div>
-            <p class="eyebrow">Sous l’œil du marchand</p>
-            <h2 class="item-detail__name" id="item-detail-name" tabindex="-1"></h2>
+            <p class="eyebrow">Le tableau des trouvailles</p>
+            <h1 id="catalogue-title">Marchandises & curiosités</h1>
+            <p class="catalogue__intro">Armes, potions et babioles. Tout ce qu’il faut avant de repartir.</p>
           </div>
-          <button class="button button--quiet" id="item-detail-close" type="button">Fermer</button>
+          <span class="catalogue__seal" aria-hidden="true">Comptoir ouvert<span>Vos prochaines aventures commencent ici</span></span>
         </div>
-        <p class="item-detail__description" id="item-detail-description"></p>
-        <dl class="item-detail__facts">
-          <div class="item-detail__fact">
-            <dt>Prix</dt>
-            <dd class="item-detail__price" id="item-detail-price"></dd>
+        <section class="item-detail panel" id="item-detail" aria-labelledby="item-detail-name" hidden>
+          <div class="item-detail__heading">
+            <div>
+              <p class="eyebrow">Sous l’œil du marchand</p>
+              <h2 class="item-detail__name" id="item-detail-name" tabindex="-1"></h2>
+            </div>
+            <button class="button button--quiet" id="item-detail-close" type="button">Fermer</button>
           </div>
-          <div class="item-detail__fact">
-            <dt>Stock</dt>
-            <dd id="item-detail-stock"></dd>
+          <p class="item-detail__description" id="item-detail-description"></p>
+          <dl class="item-detail__facts">
+            <div class="item-detail__fact">
+              <dt>Prix</dt>
+              <dd class="item-detail__price" id="item-detail-price"></dd>
+            </div>
+            <div class="item-detail__fact">
+              <dt>Stock</dt>
+              <dd id="item-detail-stock"></dd>
+            </div>
+          </dl>
+        </section>
+        <div class="catalogue__loading" id="catalogue-loading" role="status">Le tavernier dépoussière le tableau des trouvailles…</div>
+        <div class="catalogue__grid" id="catalogue-list" aria-live="polite"></div>
+        <section class="order-panel panel" id="order-panel" aria-labelledby="order-title" hidden>
+          <div class="order-panel__heading">
+            <div>
+              <p class="eyebrow">À glisser dans votre sac</p>
+              <h2 id="order-title">Votre commande</h2>
+            </div>
+            <span class="order-panel__count" id="cart-count">0 article</span>
           </div>
-        </dl>
+          <p class="order-panel__empty" id="cart-empty">Votre sac est encore vide. Ajoutez-y un objet du catalogue.</p>
+          <ul class="order-list" id="cart-list"></ul>
+          <button class="button button--primary" id="order-button" type="button" disabled>Passer la commande</button>
+        </section>
+      </div>
+
+      <section class="merchant-view" id="inventory-view" aria-labelledby="inventory-title" hidden>
+        <div class="catalogue__heading">
+          <div>
+            <p class="eyebrow">Le registre du comptoir</p>
+            <h1 id="inventory-title">Gérer le catalogue</h1>
+            <p class="catalogue__intro">Ajoutez des trouvailles ou ajustez les articles en rayon.</p>
+          </div>
+        </div>
+        <section class="panel merchant-form-panel" aria-labelledby="item-form-title">
+          <h2 id="item-form-title">Ajouter un objet</h2>
+          <form class="merchant-form" id="item-form">
+            <label class="field">
+              <span class="field__label">Nom</span>
+              <input class="field__input" name="nom" maxlength="255" required>
+            </label>
+            <label class="field">
+              <span class="field__label">Description</span>
+              <textarea class="field__input" name="description" rows="3"></textarea>
+            </label>
+            <div class="merchant-form__row">
+              <label class="field">
+                <span class="field__label">Prix (€)</span>
+                <input class="field__input" name="prix" type="number" min="0.01" step="0.01" required>
+              </label>
+              <label class="field">
+                <span class="field__label">Stock</span>
+                <input class="field__input" name="quantiteStock" type="number" min="0" step="1" required>
+              </label>
+            </div>
+            <div class="merchant-form__actions">
+              <button class="button button--primary" id="item-form-submit" type="submit">Ajouter l’objet</button>
+              <button class="button button--quiet merchant-form__cancel" id="item-form-cancel" type="button" hidden>Annuler la modification</button>
+            </div>
+          </form>
+        </section>
+        <div class="merchant-list" id="inventory-list" aria-live="polite"></div>
       </section>
-      <div class="catalogue__loading" id="catalogue-loading" role="status">Le tavernier dépoussière le tableau des trouvailles…</div>
-      <div class="catalogue__grid" id="catalogue-list" aria-live="polite"></div>
-      <section class="order-panel panel" id="order-panel" aria-labelledby="order-title" hidden>
-        <div class="order-panel__heading">
+
+      <section class="merchant-view" id="orders-view" aria-labelledby="orders-title" hidden>
+        <div class="catalogue__heading">
           <div>
-            <p class="eyebrow">À glisser dans votre sac</p>
-            <h2 id="order-title">Votre commande</h2>
+            <p class="eyebrow">Le carnet des aventuriers</p>
+            <h1 id="orders-title">Commandes</h1>
+            <p class="catalogue__intro">Retrouvez les commandes passées au comptoir.</p>
           </div>
-          <span class="order-panel__count" id="cart-count">0 article</span>
         </div>
-        <p class="order-panel__empty" id="cart-empty">Votre sac est encore vide. Ajoutez-y un objet du catalogue.</p>
-        <ul class="order-list" id="cart-list"></ul>
-        <button class="button button--primary" id="order-button" type="button" disabled>Passer la commande</button>
+        <div class="merchant-list" id="orders-list" aria-live="polite"></div>
       </section>
     </section>
   </main>
 
   <footer class="site-footer">
-    <span>Le Donjon du Marchand</span>
+    <span>Le Marchand du Donjon</span>
     <span>Reprenez des forces avant la prochaine salle.</span>
   </footer>
 </body>

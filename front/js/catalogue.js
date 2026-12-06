@@ -22,7 +22,7 @@ let catalogue = [];
 let onSessionExpired = () => {};
 const cart = new Map();
 
-const isAdventurer = () => username === "aventurier";
+const canPlaceOrder = () => username === "aventurier" || username === "dragan";
 
 function showMessage(message, isError = false) {
   elements.appMessage.textContent = message;
@@ -83,7 +83,7 @@ function createItemCard(item) {
   detailButton.addEventListener("click", () => showItemDetail(item.id));
   bottom.append(detailButton);
 
-  if (isAdventurer()) {
+  if (canPlaceOrder()) {
     const addButton = document.createElement("button");
     addButton.className = "button button--primary item-card__add";
     addButton.type = "button";
@@ -196,34 +196,40 @@ function removeFromCart(itemId) {
   renderCart();
 }
 
-async function loadCatalogue() {
+async function loadCatalogue(clearMessage = true) {
   elements.catalogueLoading.hidden = false;
   elements.catalogueList.replaceChildren();
   hideItemDetail();
-  showMessage("");
+  if (clearMessage) showMessage("");
 
   try {
     const response = await apiRequest(API.catalogue);
     if (response.status === 401) {
       onSessionExpired();
-      return;
+      return false;
     }
     if (response.status === 403) {
       showMessage("Votre compte n’a pas les droits nécessaires pour consulter le catalogue.", true);
-      return;
+      return false;
     }
     if (!response.ok) {
       throw new Error(await readError(response, "Le catalogue n’a pas pu être chargé."));
     }
     catalogue = await response.json();
     renderCatalogue();
-    elements.orderPanel.hidden = !isAdventurer();
-    if (isAdventurer()) renderCart();
+    elements.orderPanel.hidden = !canPlaceOrder();
+    if (canPlaceOrder()) renderCart();
+    return true;
   } catch (error) {
     showMessage(error instanceof Error ? error.message : "Le catalogue n’a pas pu être chargé.", true);
+    return false;
   } finally {
     elements.catalogueLoading.hidden = true;
   }
+}
+
+export function refreshCatalogue() {
+  return loadCatalogue(false);
 }
 
 async function submitOrder() {
@@ -260,7 +266,7 @@ async function submitOrder() {
     cart.clear();
     renderCart();
     await loadCatalogue();
-    showMessage(`Commande n°${order.id} enregistrée. Bonne aventure !`);
+    showMessage(`Commande n°${order.id} enregistrée.`);
   } catch (error) {
     showMessage(error instanceof Error ? error.message : "La commande n’a pas pu être enregistrée.", true);
   } finally {
@@ -280,6 +286,6 @@ export function initializeCatalogue(currentUsername, handleSessionExpired) {
   elements.orderButton.addEventListener("click", submitOrder);
   elements.detailClose.removeEventListener("click", hideItemDetail);
   elements.detailClose.addEventListener("click", hideItemDetail);
-  elements.orderPanel.hidden = !isAdventurer();
+  elements.orderPanel.hidden = !canPlaceOrder();
   return loadCatalogue();
 }

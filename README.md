@@ -1,8 +1,8 @@
-# Donjon Marchand
+# Le Marchand du Donjon
 
 [![CI](https://github.com/LudivineLeLan/donjon-marchand/actions/workflows/ci.yml/badge.svg)](https://github.com/LudivineLeLan/donjon-marchand/actions/workflows/ci.yml)
 
-Application de gestion du comptoir de Dragan, marchand du donjon : catalogue d'objets, commandes des aventuriers et interface web.
+Application de gestion du comptoir de Dragan, marchand du donjon : catalogue d'objets, commandes des aventuriers et interface web. Le nom de l'application est **Le Marchand du Donjon**.
 
 Stack : Java 25, Spring Boot 4, Spring Security (session et CSRF), Spring Data JPA, base H2, Maven, interface HTML / CSS / JavaScript sans outil de build.
 
@@ -29,23 +29,31 @@ Windows (PowerShell) :
 ```
 cd back; .\mvnw.cmd package -DskipTests; cd ..
 docker build -f .\back\Dockerfile -t donjon-marchand .\back
-docker run --rm -e MARCHAND_PASSWORD -e AVENTURIER_PASSWORD -p 9003:9003 -v donjon-marchand-data:/app/data donjon-marchand
+docker run --rm --name donjon-marchand --env-file .env -p 9003:9003 -v donjon-marchand-data:/app/data donjon-marchand
 ```
 
 Linux / macOS :
 ```
 (cd back && ./mvnw package -DskipTests)
 docker build -f back/Dockerfile -t donjon-marchand back
-docker run --rm -e MARCHAND_PASSWORD -e AVENTURIER_PASSWORD -p 9003:9003 -v donjon-marchand-data:/app/data donjon-marchand
+docker run --rm --name donjon-marchand --env-file .env -p 9003:9003 -v donjon-marchand-data:/app/data donjon-marchand
 ```
 
-`MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD` doivent être définis dans l'environnement. Le volume Docker conserve la base lors du remplacement du conteneur.
+`MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD` doivent être définis dans le fichier `.env`, que `--env-file` transmet au conteneur. Le volume Docker conserve la base lors du remplacement du conteneur.
+
+Une fois le conteneur lancé, il apparaît dans Docker Desktop avec le port 9003 publié :
+
+![Conteneur donjon-marchand en cours d'exécution dans Docker Desktop](images/running-docker.png)
+
+L'application est alors accessible sur [http://localhost:9003](http://localhost:9003), avec sa page de connexion :
+
+![Page de connexion de l'application lancée avec Docker](images/connexion-docker.png)
 
 ## Comptes
 Les comptes `dragan` (rôle marchand) et `aventurier` (rôle aventurier) utilisent respectivement `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, définis dans `.env` ou dans l'environnement. Le marchand peut gérer le catalogue et consulter les commandes ; l'aventurier peut consulter le catalogue et passer une commande.
 
 ## Interface web
-L'interface web statique est servie par l'application sur [http://localhost:9003](http://localhost:9003). Les fichiers HTML, CSS et JavaScript sont dans `front/` et sont inclus dans le classpath par Maven. L'interface permet à Dragan de consulter le catalogue et à l'aventurier de passer une commande.
+L'interface web statique est servie par l'application sur [http://localhost:9003](http://localhost:9003). Les fichiers HTML, CSS et JavaScript sont dans `front/` et sont inclus dans le classpath par Maven. Après connexion, Dragan dispose d'un menu pour consulter le comptoir, ajouter/modifier/supprimer des objets et consulter les commandes avec leur détail. L'aventurier peut consulter le catalogue et passer une commande.
 
 ## Endpoints de l'API
 

@@ -1,4 +1,3 @@
-
 # Note de contribution
 
 ## 1. Organisation et suivi du projet
@@ -64,27 +63,31 @@ J'ai ajouté des tests d'intégration dans `ObjetControllerTests`, avec Spring B
 
 ## 5. Mise en place de l'authentification
 
-J'ai ajouté une couche d'authentification au backend avec Spring Security. Les comptes `dragan` (rôle `MARCHAND`) et `aventurier` (rôle `AVENTURIER`) sont déclarés en mémoire. Leurs mots de passe sont fournis respectivement par `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, puis encodés avec BCrypt. Le marchand peut gérer le catalogue et consulter les commandes ; l'aventurier peut consulter le catalogue et passer une commande, sans pouvoir consulter les commandes.
+J'ai ajouté une couche d'authentification au backend avec Spring Security. Les comptes `dragan` (rôle `MARCHAND`) et `aventurier` (rôle `AVENTURIER`) sont déclarés en mémoire. Leurs mots de passe sont fournis respectivement par `MARCHAND_PASSWORD` et `AVENTURIER_PASSWORD`, puis encodés avec BCrypt.
+
+Les droits sont répartis selon les rôles :
+- Le marchand peut consulter, créer, modifier et supprimer les objets du catalogue. Il peut également consulter les commandes.
+- L'aventurier peut consulter le catalogue et passer une commande, mais ne peut ni gérer le catalogue ni consulter les commandes.
 
 L'API utilise une authentification par session, adaptée à l'interface web. La configuration comprend :
 - `GET /api/csrf`, qui fournit un jeton CSRF au client.
 - `POST /api/login`, qui authentifie l'utilisateur et ouvre une session.
 - `POST /api/logout`, qui ferme la session.
-- Les deux rôles peuvent consulter le catalogue et passer ou consulter des commandes. Seul `MARCHAND` peut créer, modifier ou supprimer les objets du catalogue ; les autres routes `/api/**` restent réservées au marchand.
 
 La route `GET /api/test/protected` reste réservée au marchand afin de vérifier les accès spécifiques à ce rôle.
 
 Les mots de passe sont définis localement dans `.env` (ignoré par Git) ou dans l'environnement. `.env.example` indique les variables attendues sans contenir de secret. La CI génère des mots de passe éphémères pour les tests. La procédure d'authentification est décrite dans le README.
 
-Pour l'US aventurier, j'ai complété `SecurityConfig` avec des règles par méthode HTTP, ajouté les tests d'accès et documenté la configuration des deux comptes. Les tests vérifient l'accès aventurier au catalogue et aux commandes, le refus `403` des écritures catalogue et le refus `401` sans authentification.
+Pour l'US aventurier, j'ai complété `SecurityConfig` avec des règles par méthode HTTP, ajouté les tests d'accès et documenté la configuration des deux comptes. Les règles distinguent notamment la consultation du catalogue, la création d'une commande et la consultation des commandes, cette dernière étant réservée au marchand.
 
 ## 6. Tests et validation de l'authentification
 
 J'ai ajouté des tests d'intégration avec Spring Boot et MockMvc. Ils vérifient :
 - Le retour `401 Unauthorized` lorsqu'une route protégée est appelée sans authentification.
-- Le retour `403 Forbidden` pour un utilisateur authentifié ne possédant pas le rôle `MARCHAND`.
-- La connexion et l'accès autorisés de Dragan et de l'aventurier.
-- L'accès de l'aventurier au catalogue et aux commandes, et son refus d'écrire au catalogue.
+- Le retour `403 Forbidden` pour un utilisateur authentifié ne possédant pas le rôle requis.
+- La connexion et les accès autorisés de Dragan et de l'aventurier.
+- L'accès de l'aventurier au catalogue et la possibilité de passer une commande.
+- Le refus d'accès de l'aventurier aux opérations de gestion du catalogue et à la consultation des commandes.
 - La récupération du jeton CSRF et le rejet d'une requête de connexion sans jeton.
 
 Les tests ciblés de sécurité passent. Ils vérifient également que les fichiers statiques de l'interface sont accessibles sans authentification.
@@ -99,16 +102,53 @@ La page de connexion envoie le nom d'utilisateur et le mot de passe à `POST /ap
 
 Après la connexion, le catalogue est récupéré depuis `GET /api/objets` et affiché avec le nom, la description, le prix et la quantité en stock. Les objets en rupture sont signalés clairement. L'interface traite aussi les réponses `401` et `403` afin d'inviter l'utilisateur à se reconnecter ou de lui indiquer qu'il ne dispose pas des droits nécessaires.
 
-Pour l'aventurier, l'interface prévoit l'ajout d'objets à un panier et l'envoi d'une commande à `POST /api/commandes`, avec le jeton CSRF requis. Cette partie dépend de la disponibilité du rôle `AVENTURIER` dans la branche backend utilisée.
+Pour l'aventurier, l'interface prévoit l'ajout d'objets à un panier et l'envoi d'une commande à `POST /api/commandes`, avec le jeton CSRF requis. La consultation des commandes reste réservée au marchand.
 
 Le code JavaScript est réparti en modules ES : `api.js` centralise les appels réseau et la gestion du CSRF, `auth.js` gère la connexion et la déconnexion, `catalogue.js` s'occupe du catalogue et du panier, et `app.js` coordonne les écrans. La mise en page utilise des éléments HTML sémantiques, des classes CSS selon la convention BEM et des variables définies dans `:root`. Le style s'inspire d'une taverne de jeu de rôle, avec des teintes de bois sombre, des panneaux de parchemin et des accents dorés, tout en restant responsive. Cette proposition est un premier jet et pourra être améliorée ou modifiée par la suite, après avis de Mathéo sur le sujet.
 
-## 8. Review de PR
+## 8. Relecture de code et validation des Pull Requests
 
-- J'ai relu la PR #27 portant sur les commandes, réalisée par Mathéo. J'ai vérifié les critères des User Stories, les règles d'accès et les cas d'erreur, puis partagé mes remarques. Malgré quelques points à reconsidérer, j'accepte la PR et l'intègre dans la branche principale.
+En complément de mes développements, j'ai participé à la relecture de plusieurs Pull Requests afin de comprendre les contributions de Mathéo, de vérifier leur cohérence avec les besoins du projet et de suivre leur intégration dans la branche principale.
+
+### PR #12 : configuration CORS
+
+J'ai examiné la configuration CORS du backend. Elle autorise l'origine du frontend définie dans la variable d'environnement `FRONT_ORIGIN`, avec `http://localhost:5500` comme valeur par défaut. J'ai vérifié les méthodes HTTP autorisées (`GET`, `POST`, `PUT`, `DELETE`), les en-têtes nécessaires aux échanges (`Content-Type` et `X-CSRF-TOKEN`) ainsi que l'autorisation des cookies de session avec `allowCredentials`.
+
+La configuration s'applique aux routes `/api/**`. J'ai également étudié les tests associés, qui vérifient qu'une origine autorisée peut effectuer une requête préliminaire, qu'une origine non autorisée est refusée et que les échanges avec authentification par session sont bien pris en compte. Les tests distinguent aussi les erreurs liées à l'authentification (`401`) et à la protection CSRF (`403`) du mécanisme CORS.
+
+### PR #27 : gestion des commandes
+
+J'ai relu la PR #27 portant sur les commandes, réalisée par Mathéo. J'ai vérifié les critères des User Stories, les règles d'accès et les cas d'erreur, puis partagé mes remarques. Malgré quelques points à reconsidérer, j'ai approuvé la PR et l'ai intégrée dans la branche principale.
+
+### PR #40 : consultation du catalogue et détail d'un objet
+
+J'ai examiné la PR #40, qui ajoute la consultation du catalogue et l'affichage du détail d'un objet côté frontend.
+
+J'ai étudié les appels à l'API, la récupération des données et la gestion des erreurs HTTP, notamment les réponses `401` et `403`. J'ai également vérifié la manière dont les informations sont injectées dans le DOM, avec l'utilisation de `textContent` pour afficher les données sans les interpréter comme du HTML.
+
+J'ai regardé la gestion de l'affichage du détail, notamment la création des boutons associés aux objets et la mise en avant du titre lors de l'ouverture du détail. J'ai aussi examiné les tests backend associés à la consultation du catalogue, à l'affichage d'un objet existant, au cas d'un objet inexistant et aux droits de l'aventurier.
+
+Après cette relecture, j'ai approuvé et fusionné la PR.
+
+### PR #43 : tests unitaires des services
+
+J'ai également examiné la PR #43, consacrée aux tests unitaires de `ObjetService` et `CommandeService`.
+
+J'ai étudié les cas couverts pour la gestion des objets : consultation du catalogue, recherche d'un objet, création, modification et suppression, y compris les situations où l'objet n'existe pas ou lorsque les données ne sont pas valides.
+
+Pour les commandes, j'ai vérifié les tests portant sur la création d'une commande, la diminution du stock, la conservation du prix au moment de l'achat, ainsi que les cas de stock insuffisant ou d'objet inexistant.
+
+J'ai également regardé l'utilisation de JUnit 5 et Mockito, notamment les annotations `@Mock` et `@InjectMocks`, ainsi que les vérifications des interactions avec les repositories. Cette PR m'a permis d'étudier la différence entre les tests unitaires d'un service, qui isolent sa logique métier, et les tests d'intégration qui vérifient plusieurs composants ensemble.
+
+Après cette relecture, j'ai approuvé et fusionné la PR.
 
 ## 9. Bilan personnel
-A compléter à la fin du projet.
-- Découverte de Github Project et de son utilisation pour le suivi du projet.
-- Application des conventions de nommage et de structuration du code dans un projet Spring Boot.
-- Mise en pratique des conventional commits pour la gestion des versions et des changements.
+
+Ce projet m'a permis de mettre en pratique plusieurs notions abordées en cours, notamment :
+- La création et l'utilisation de GitHub Projects pour organiser le travail et suivre l'avancement des User Stories.
+- La structuration d'une application backend avec Spring Boot, en séparant les entités, repositories, services, contrôleurs et DTO.
+- La configuration de Spring Security, des rôles, des sessions et de la protection CSRF.
+- La distinction entre CORS, authentification et autorisation.
+- La rédaction de tests unitaires avec JUnit 5 et Mockito, ainsi que de tests d'intégration avec Spring Boot et MockMvc.
+- La relecture de code et l'analyse de contributions réalisées par un autre membre de l'équipe.
+- L'utilisation des conventions de nommage et des Conventional Commits pour faciliter la lecture de l'historique du projet.
