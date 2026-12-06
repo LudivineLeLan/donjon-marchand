@@ -51,6 +51,7 @@ public class SecurityConfig {
 				.csrfTokenRepository(csrfTokenRepository)
 				.csrfTokenRequestHandler(csrfTokenRequestHandler));
 		http.authorizeHttpRequests(auth -> auth
+				.requestMatchers("/", "/index.html", "/styles.css", "/js/**").permitAll()
 				.requestMatchers("/api/public/**").permitAll()
 				.requestMatchers("/api/csrf", "/api/login").permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/objets", "/api/objets/**")

@@ -1,1 +1,5 @@
+fr\epsi\donjon_marchand\config\SecurityConfigTests.class
+fr\epsi\donjon_marchand\ObjetControllerTests.class
+fr\epsi\donjon_marchand\service\CommandeServiceTest.class
+fr\epsi\donjon_marchand\CommandeControllerTests.class
 fr\epsi\donjon_marchand\DonjonMarchandApplicationTests.class

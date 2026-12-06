@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#38281f">
+  <title>Le Donjon du Marchand</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-header__brand" href="/" aria-label="Le Donjon du Marchand, accueil">
+      <span class="site-header__mark" aria-hidden="true">DM</span>
+      <span>Le Donjon <span class="site-header__brand-accent">du Marchand</span></span>
+    </a>
+    <div class="site-header__session" id="session-actions" hidden>
+      <span class="site-header__greeting" id="session-greeting"></span>
+      <button class="button button--quiet" id="logout-button" type="button">Se déconnecter</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="login-panel panel" id="login-panel" aria-labelledby="login-title">
+      <p class="eyebrow">L’auberge du dernier palier</p>
+      <h1 id="login-title">Entrez, voyageur.</h1>
+      <p class="panel__intro">Posez votre paquetage. Le feu est bon et les histoires sont meilleures.</p>
+      <form class="login-form" id="login-form">
+        <label class="field">
+          <span class="field__label">Nom d’utilisateur</span>
+          <input class="field__input" name="username" autocomplete="username" required>
+        </label>
+        <label class="field">
+          <span class="field__label">Mot de passe</span>
+          <input class="field__input" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="form-message" id="login-message" role="alert" hidden></p>
+        <button class="button button--primary login-form__submit" type="submit">
+          Passer la porte
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+      <p class="panel__footnote">La maison garde vos secrets… et votre bourse.</p>
+    </section>
+
+    <section class="catalogue" id="catalogue-panel" aria-labelledby="catalogue-title" hidden>
+      <div class="catalogue__heading">
+        <div>
+          <p class="eyebrow">Le tableau des trouvailles</p>
+          <h1 id="catalogue-title">Marchandises & curiosités</h1>
+          <p class="catalogue__intro">Armes, potions et babioles. Tout ce qu’il faut avant de repartir.</p>
+        </div>
+        <span class="catalogue__seal" aria-hidden="true">Comptoir ouvert<span>La chope vous attend</span></span>
+      </div>
+      <p class="notice" id="app-message" role="status" aria-live="polite" hidden></p>
+      <div class="catalogue__loading" id="catalogue-loading" role="status">Le tavernier dépoussière le tableau des trouvailles…</div>
+      <div class="catalogue__grid" id="catalogue-list" aria-live="polite"></div>
+      <section class="order-panel panel" id="order-panel" aria-labelledby="order-title" hidden>
+        <div class="order-panel__heading">
+          <div>
+            <p class="eyebrow">À glisser dans votre sac</p>
+            <h2 id="order-title">Votre commande</h2>
+          </div>
+          <span class="order-panel__count" id="cart-count">0 article</span>
+        </div>
+        <p class="order-panel__empty" id="cart-empty">Votre sac est encore vide. Ajoutez-y un objet du catalogue.</p>
+        <ul class="order-list" id="cart-list"></ul>
+        <button class="button button--primary" id="order-button" type="button" disabled>Passer la commande</button>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Le Donjon du Marchand</span>
+    <span>Reprenez des forces avant la prochaine salle.</span>
+  </footer>
+</body>
+</html>

@@ -3,6 +3,14 @@ spring:
     import: optional:file:../.env[.properties]
   application:
     name: donjon-marchand
+  datasource:
+    url: jdbc:h2:file:./data/donjon-marchand
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
 marchand:
   password: ${MARCHAND_PASSWORD}
 aventurier:

@@ -63,6 +63,27 @@ class SecurityConfigTests {
 	}
 
 	@Test
+	void frontendIsAvailableWithoutAuthentication() throws Exception {
+		mockMvc.perform(get("/"))
+				.andExpect(status().isOk());
+		mockMvc.perform(get("/index.html"))
+				.andExpect(status().isOk())
+				.andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML));
+		mockMvc.perform(get("/styles.css"))
+				.andExpect(status().isOk())
+				.andExpect(content().contentTypeCompatibleWith("text/css"));
+		mockMvc.perform(get("/js/app.js"))
+				.andExpect(status().isOk())
+				.andExpect(content().contentTypeCompatibleWith("text/javascript"));
+		mockMvc.perform(get("/js/api.js"))
+				.andExpect(status().isOk());
+		mockMvc.perform(get("/js/auth.js"))
+				.andExpect(status().isOk());
+		mockMvc.perform(get("/js/catalogue.js"))
+				.andExpect(status().isOk());
+	}
+
+	@Test
 	void marchandCanLoginAndAccessProtectedRoute() throws Exception {
 		MockHttpSession session = login("dragan", marchandPassword);
 		mockMvc.perform(get("/api/test/protected").session(session))
@@ -92,7 +113,7 @@ class SecurityConfigTests {
 	void aventurierCanCreateAnOrder() throws Exception {
 		mockMvc.perform(post("/api/commandes").with(csrf())
 						.contentType(MediaType.APPLICATION_JSON)
-						.content("{\"lignes\":[{\"objetId\":1,\"quantite\":1}]}"))
+						.content("{\"lignes\":[{\"objetId\":999999,\"quantite\":1}]}"))
 				.andExpect(status().isNotFound());
 	}
 

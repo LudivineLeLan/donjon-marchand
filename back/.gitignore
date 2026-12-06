@@ -1,6 +1,8 @@
 # Build Maven du back
 # dossier de build Maven, régénéré à chaque compilation, jamais versionné
 back/target/
+# Base H2 persistante en environnement local
+data/
 # Variables d'environnement
 # valeurs réelles des variables d'environnement, propres à chaque machine
 .env

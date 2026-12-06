@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: fr.epsi.donjon_marchand.DonjonMarchandApplicationTests
--------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.784 s -- in fr.epsi.donjon_marchand.DonjonMarchandApplicationTests
