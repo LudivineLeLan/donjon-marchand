@@ -114,4 +114,10 @@ Pour l'US #15, j'ai complété `ObjetControllerTests`. Ces tests vérifient :
 - un aventurier peut consulter le catalogue et le détail d'un objet.
 
 ## 9. Bilan personnel
-A compléter à la fin du projet.
+
+Je suis content d'avoir découvert une nouvelle stack avec ce projet : Java, Spring Boot, Spring Security et JPA. J'ai aussi travaillé comme en équipe professionnelle, avec des User Stories, des tickets, des branches et des pull requests relues.
+
+- La CI et les tests m'ont permis de repérer les erreurs tôt et de modifier le code sans crainte.
+- J'ai progressé sur Git : rebase, résolution de conflits, branches courtes.
+
+Pour mes prochains projets, je préfère toutefois revenir à l'écosystème JavaScript que j'utilise habituellement : Vue, Angular, React, Next.js et Vite. Je le maîtrise mieux, je comprends plus facilement ce qui se passe et je suis plus efficace pour développer et corriger.
