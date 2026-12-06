@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.core.userdetails.User;
@@ -27,12 +28,17 @@ public class SecurityConfig {
 	@Bean
 	public UserDetailsService userDetailsService(
 			PasswordEncoder encoder,
-			@Value("${marchand.password}") String password) {
+			@Value("${marchand.password}") String marchandPassword,
+			@Value("${aventurier.password}") String aventurierPassword) {
 		UserDetails marchand = User.withUsername("dragan")
-				.password(encoder.encode(password))
+				.password(encoder.encode(marchandPassword))
 				.roles("MARCHAND")
 				.build();
-		return new InMemoryUserDetailsManager(marchand);
+		UserDetails aventurier = User.withUsername("aventurier")
+				.password(encoder.encode(aventurierPassword))
+				.roles("AVENTURIER")
+				.build();
+		return new InMemoryUserDetailsManager(marchand, aventurier);
 	}
 
 	@Bean
@@ -47,6 +53,15 @@ public class SecurityConfig {
 		http.authorizeHttpRequests(auth -> auth
 				.requestMatchers("/api/public/**").permitAll()
 				.requestMatchers("/api/csrf", "/api/login").permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/objets", "/api/objets/**")
+				.hasAnyRole("MARCHAND", "AVENTURIER")
+				.requestMatchers(HttpMethod.POST, "/api/objets", "/api/objets/**").hasRole("MARCHAND")
+				.requestMatchers(HttpMethod.PUT, "/api/objets", "/api/objets/**").hasRole("MARCHAND")
+				.requestMatchers(HttpMethod.DELETE, "/api/objets", "/api/objets/**").hasRole("MARCHAND")
+				.requestMatchers(HttpMethod.POST, "/api/commandes")
+				.hasAnyRole("MARCHAND", "AVENTURIER")
+				.requestMatchers(HttpMethod.GET, "/api/commandes", "/api/commandes/**")
+				.hasRole("MARCHAND")
 				.requestMatchers("/api/**").hasRole("MARCHAND")
 				.anyRequest().authenticated());
 		http.exceptionHandling(exceptions -> exceptions

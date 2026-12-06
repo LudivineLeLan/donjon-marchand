@@ -5,5 +5,7 @@ spring:
     name: donjon-marchand
 marchand:
   password: ${MARCHAND_PASSWORD}
+aventurier:
+  password: ${AVENTURIER_PASSWORD}
 server:
   port: 9003
