@@ -15,5 +15,7 @@ marchand:
   password: ${MARCHAND_PASSWORD}
 aventurier:
   password: ${AVENTURIER_PASSWORD}
+front:
+  origin: ${FRONT_ORIGIN:http://localhost:5500}
 server:
   port: 9003
