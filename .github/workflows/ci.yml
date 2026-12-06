@@ -44,14 +44,14 @@ jobs:
 
       - name: Publier le rapport de couverture
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rapport-couverture
           path: back/target/site/jacoco/
 
       - name: Publier les rapports de tests
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rapports-tests
           path: back/target/surefire-reports/
