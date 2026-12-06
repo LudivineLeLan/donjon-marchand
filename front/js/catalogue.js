@@ -9,6 +9,12 @@ const elements = {
   cartEmpty: document.querySelector("#cart-empty"),
   cartList: document.querySelector("#cart-list"),
   orderButton: document.querySelector("#order-button"),
+  detailPanel: document.querySelector("#item-detail"),
+  detailName: document.querySelector("#item-detail-name"),
+  detailDescription: document.querySelector("#item-detail-description"),
+  detailPrice: document.querySelector("#item-detail-price"),
+  detailStock: document.querySelector("#item-detail-stock"),
+  detailClose: document.querySelector("#item-detail-close"),
 };
 
 let username = "";
@@ -69,6 +75,14 @@ function createItemCard(item) {
   details.append(price, stock);
   bottom.append(details);
 
+  const detailButton = document.createElement("button");
+  detailButton.className = "button button--quiet";
+  detailButton.type = "button";
+  detailButton.textContent = "Détails";
+  detailButton.setAttribute("aria-label", `Voir le détail de ${item.nom}`);
+  detailButton.addEventListener("click", () => showItemDetail(item.id));
+  bottom.append(detailButton);
+
   if (isAdventurer()) {
     const addButton = document.createElement("button");
     addButton.className = "button button--primary item-card__add";
@@ -95,6 +109,42 @@ function renderCatalogue() {
   }
   for (const item of catalogue) {
     elements.catalogueList.append(createItemCard(item));
+  }
+}
+
+function hideItemDetail() {
+  elements.detailPanel.hidden = true;
+}
+
+async function showItemDetail(itemId) {
+  showMessage("");
+
+  try {
+    const response = await apiRequest(`${API.catalogue}/${itemId}`);
+    if (response.status === 401) {
+      onSessionExpired();
+      return;
+    }
+    if (response.status === 403) {
+      showMessage("Votre compte n’a pas les droits nécessaires pour consulter cet objet.", true);
+      return;
+    }
+    if (!response.ok) {
+      throw new Error(await readError(response, "Le détail de cet objet n’a pas pu être chargé."));
+    }
+
+    const item = await response.json();
+    elements.detailName.textContent = item.nom;
+    elements.detailDescription.textContent = item.description || "Un objet mystérieux, sans description.";
+    elements.detailPrice.textContent = formatPrice(item.prix);
+    elements.detailStock.textContent = item.quantiteStock > 0
+      ? `${item.quantiteStock} en stock`
+      : "Rupture de stock";
+    elements.detailPanel.hidden = false;
+    elements.detailName.focus();
+  } catch (error) {
+    hideItemDetail();
+    showMessage(error instanceof Error ? error.message : "Le détail de cet objet n’a pas pu être chargé.", true);
   }
 }
 
@@ -149,6 +199,7 @@ function removeFromCart(itemId) {
 async function loadCatalogue() {
   elements.catalogueLoading.hidden = false;
   elements.catalogueList.replaceChildren();
+  hideItemDetail();
   showMessage("");
 
   try {
@@ -227,6 +278,8 @@ export function initializeCatalogue(currentUsername, handleSessionExpired) {
   onSessionExpired = handleSessionExpired;
   elements.orderButton.removeEventListener("click", submitOrder);
   elements.orderButton.addEventListener("click", submitOrder);
+  elements.detailClose.removeEventListener("click", hideItemDetail);
+  elements.detailClose.addEventListener("click", hideItemDetail);
   elements.orderPanel.hidden = !isAdventurer();
   return loadCatalogue();
 }
