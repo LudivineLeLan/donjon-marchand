@@ -8,6 +8,7 @@ fr\epsi\donjon_marchand\controller\SecurityTestController.class
 fr\epsi\donjon_marchand\DonjonMarchandApplication.class
 fr\epsi\donjon_marchand\controller\CsrfController.class
 fr\epsi\donjon_marchand\dto\LigneCommandeDTO.class
+fr\epsi\donjon_marchand\config\CorsConfig.class
 fr\epsi\donjon_marchand\controller\ApiExceptionHandler.class
 fr\epsi\donjon_marchand\config\SecurityConfig.class
 fr\epsi\donjon_marchand\dto\LigneCommandeCreationDTO.class
