@@ -1,8 +1,8 @@
-# Le Marchand du Donjon
+# Le Donjon du Marchand
 
 [![CI](https://github.com/LudivineLeLan/donjon-marchand/actions/workflows/ci.yml/badge.svg)](https://github.com/LudivineLeLan/donjon-marchand/actions/workflows/ci.yml)
 
-Application de gestion du comptoir de Dragan, marchand du donjon : catalogue d'objets, commandes des aventuriers et interface web. Le nom de l'application est **Le Marchand du Donjon**.
+Application de gestion du comptoir de Dragan, marchand du donjon : catalogue d'objets, commandes des aventuriers et interface web. Le nom de l'application est **Le Donjon du Marchand**.
 
 Stack : Java 25, Spring Boot 4, Spring Security (session et CSRF), Spring Data JPA, base H2, Maven, interface HTML / CSS / JavaScript sans outil de build.
 
