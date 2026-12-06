@@ -157,6 +157,49 @@ class ObjetControllerTests {
                 .andExpect(jsonPath("$").isEmpty());
     }
 
+    @Test
+    void consulterLeCatalogueVideRenvoieUneListeVide() throws Exception {
+        mockMvc.perform(get("/api/objets"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void consulterLeDetailDUnObjet() throws Exception {
+        long id = creerPotion();
+
+        mockMvc.perform(get("/api/objets/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id))
+                .andExpect(jsonPath("$.nom").value("Potion"))
+                .andExpect(jsonPath("$.description").value("Soin"))
+                .andExpect(jsonPath("$.prix").value(12.5))
+                .andExpect(jsonPath("$.quantiteStock").value(4));
+    }
+
+    @Test
+    void consulterUnObjetInexistantRenvoieUnMessage() throws Exception {
+        mockMvc.perform(get("/api/objets/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Objet introuvable : 999"));
+    }
+
+    @Test
+    @WithMockUser(roles = "AVENTURIER")
+    void aventurierConsulteLeCatalogueEtLeDetail() throws Exception {
+        long id = creerPotion();
+
+        mockMvc.perform(get("/api/objets"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].nom").value("Potion"))
+                .andExpect(jsonPath("$[0].description").value("Soin"))
+                .andExpect(jsonPath("$[0].prix").value(12.5))
+                .andExpect(jsonPath("$[0].quantiteStock").value(4));
+        mockMvc.perform(get("/api/objets/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nom").value("Potion"));
+    }
+
     private long creerPotion() {
         Objet objet = new Objet();
         objet.setNom("Potion");
